@@ -1,83 +1,53 @@
-# Mkulima Pay — API backend séparé
+# Backend Vercel — Mkulima Pay
 
-Ce dossier est un serveur Node.js/Express autonome. Il peut être déployé sur Render sans embarquer l’application Expo.
+Backend serverless autonome pour les API HALISI Finance.
 
-## Routes
+## Fichiers
 
-- `GET /` : informations du service ;
-- `GET /api/health` : état et présence de la clé HALISI ;
-- `POST /api/halisi/biometric-enrollment` ;
-- `POST /api/halisi/biometric-verification` ;
-- `POST /api/halisi/credit-risk-assessment` ;
-- `POST /api/assistant` : optionnel, nécessite `GEMINI_API_KEY`.
-
-La clé HALISI reste exclusivement sur ce serveur.
-
-## Test local
-
-```bash
-cd backend
-cp .env.example .env
-# Renseigner HALISI_API_KEY dans .env
-npm install
-npm run dev
+```text
+api/index.ts          Handler Vercel et routes HTTP
+server/halisiProxy.ts  Validation et proxy sécurisé HALISI
+vercel.json           Routage /api/* et configuration de la fonction
+public/index.html     Page d'accueil du service
 ```
 
-Le serveur écoute sur `http://localhost:3000`. Vérification :
+## Déploiement
 
-```bash
-curl http://localhost:3000/api/health
-```
-
-## Déploiement sur Render
-
-1. Pousser ce dossier dans un dépôt GitHub, seul ou dans le dépôt Mkulima Pay.
-2. Dans Render : **New → Web Service**.
-3. Si le backend est dans le dépôt Mkulima Pay, définir **Root Directory** sur `backend`.
-4. Configurer :
-   - **Runtime** : Node ;
-   - **Build Command** : `npm ci --include=dev && npm run build` ;
-   - **Start Command** : `npm start` ;
-   - **Health Check Path** : `/api/health`.
-5. Ajouter les variables d’environnement :
+1. Pousser ce dossier à la racine d'un dépôt GitHub.
+2. Dans Vercel : **Add New → Project**, puis importer le dépôt.
+3. Ajouter les variables d'environnement :
 
 ```env
 HALISI_API_KEY=la_cle_de_l_evenement
 HALISI_API_BASE_URL=https://api.halisi.ai/v1
-ALLOWED_ORIGINS=https://votre-frontend.example,http://localhost:3000
-NODE_VERSION=22.13.0
 ```
 
-`GEMINI_API_KEY` est facultative. Ne jamais ajouter `HALISI_API_KEY` avec un préfixe `EXPO_PUBLIC_`.
-
-Render fournit automatiquement la variable `PORT`. Le serveur l’utilise et écoute sur `0.0.0.0`.
-
-## Brancher l’application Expo
-
-Dans le fichier `.env` du projet principal :
+Optionnel :
 
 ```env
-EXPO_PUBLIC_API_URL="https://mkulima-pay-api.onrender.com"
+GEMINI_API_KEY=ta_cle_gemini
+ALLOWED_ORIGINS=https://ton-frontend.example
 ```
 
-Sans slash final. Cette variable doit pointer vers **votre backend**, pas vers `api.halisi.ai`.
+4. Déployer. Vercel utilise `vercel.json`.
+5. Vérifier `https://ton-projet.vercel.app/api/health`.
 
-Reconstruire ensuite l’application :
+## Routes
 
-```bash
-npm run build
+- `GET /api/health`
+- `POST /api/halisi/biometric-enrollment`
+- `POST /api/halisi/biometric-verification`
+- `POST /api/halisi/credit-risk-assessment`
+- `POST /api/assistant`
+
+## Connecter le frontend
+
+Dans le projet Expo :
+
+```env
+EXPO_PUBLIC_API_URL="https://ton-projet.vercel.app"
 ```
 
-`src/services/apiClient.ts` ajoute automatiquement `/api/halisi/...` à cette URL. L’assistant utilise également cette même base via `apiUrl()`.
+Puis reconstruire avec `npm run build`.
 
-## Frontend sur Vercel
-
-Le frontend Expo Web peut être déployé séparément sur Vercel :
-
-- **Build Command** : `npm run build` ;
-- **Output Directory** : `dist` ;
-- variable de build : `EXPO_PUBLIC_API_URL=https://mkulima-pay-api.onrender.com`.
-
-Ajouter ensuite le domaine Vercel exact dans `ALLOWED_ORIGINS` sur Render, puis redéployer le backend.
-
-Le backend Express persistant est plus simple à héberger sur Render. Sur Vercel, il faudrait le convertir en fonctions serverless plutôt que d’exécuter directement `node dist/index.js`.
+La clé HALISI reste uniquement dans les variables Vercel. Ne jamais la mettre dans une variable `EXPO_PUBLIC_*`.

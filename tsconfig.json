@@ -3,19 +3,13 @@
     "target": "ES2022",
     "module": "Node16",
     "moduleResolution": "Node16",
-    "lib": [
-      "ES2022",
-      "DOM"
-    ],
-    "rootDir": "src",
-    "outDir": "dist",
+    "lib": ["ES2022", "DOM"],
     "strict": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true
   },
-  "include": [
-    "src/**/*.ts"
-  ]
+  "include": ["api/**/*.ts", "server/**/*.ts"]
 }
